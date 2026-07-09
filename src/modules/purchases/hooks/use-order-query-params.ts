@@ -1,0 +1,36 @@
+import { useSearchParams } from 'react-router'
+
+import { DEFAULT_PURCHASES_PAGE_SIZE } from '@/modules/purchases/constants/purchase.constants'
+import type { TListOrdersParams } from '@/modules/purchases/services/purchases.service'
+import type { EPurchaseOrderStatus, IPurchaseOrderFilters } from '@/modules/purchases/types/purchase.types'
+
+export function useOrderQueryParams() {
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const params: TListOrdersParams = {
+    page: Number(searchParams.get('page') ?? '1'),
+    pageSize: Number(searchParams.get('pageSize') ?? String(DEFAULT_PURCHASES_PAGE_SIZE)),
+    search: searchParams.get('search') ?? '',
+    supplierId: searchParams.get('supplierId'),
+    status: (searchParams.get('status') as EPurchaseOrderStatus | null) ?? null,
+  }
+
+  const setParams = (patch: Partial<IPurchaseOrderFilters> & { page?: number; pageSize?: number }) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous)
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === null || value === undefined || value === '') {
+          next.delete(key)
+        } else {
+          next.set(key, String(value))
+        }
+      }
+      if (!('page' in patch)) {
+        next.set('page', '1')
+      }
+      return next
+    })
+  }
+
+  return { params, setParams }
+}

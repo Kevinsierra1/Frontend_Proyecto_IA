@@ -1,0 +1,5 @@
+export { OrderDetailPage } from './OrderDetailPage'
+export { OrderFormPage } from './OrderFormPage'
+export { OrdersListPage } from './OrdersListPage'
+export { ReceptionsPage } from './ReceptionsPage'
+export { ReturnsPage } from './ReturnsPage'

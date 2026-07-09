@@ -1,0 +1,6 @@
+export { POSPage } from './POSPage'
+export { QuoteDetailPage } from './QuoteDetailPage'
+export { QuoteFormPage } from './QuoteFormPage'
+export { QuotesListPage } from './QuotesListPage'
+export { SaleDetailPage } from './SaleDetailPage'
+export { SalesListPage } from './SalesListPage'

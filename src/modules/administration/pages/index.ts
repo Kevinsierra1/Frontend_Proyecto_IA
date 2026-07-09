@@ -1,0 +1,8 @@
+export { AuditLogPage } from './AuditLogPage'
+export { PermissionsPage } from './PermissionsPage'
+export { RoleFormPage } from './RoleFormPage'
+export { RolesListPage } from './RolesListPage'
+export { SettingsPage } from './SettingsPage'
+export { UserDetailPage } from './UserDetailPage'
+export { UserFormPage } from './UserFormPage'
+export { UsersListPage } from './UsersListPage'

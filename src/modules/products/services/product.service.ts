@@ -1,0 +1,76 @@
+import { http } from '@/services/http'
+import type { IPaginatedResponse } from '@/types/api.types'
+import type {
+  IProduct,
+  IProductFilters,
+  IProductHistoryEvent,
+  IProductImportResult,
+  IProductListItem,
+  IProductSummary,
+} from '@/modules/products/types/product.types'
+import type { TProductFormValues } from '@/modules/products/schemas/product.schema'
+
+export interface IListProductsParams extends IProductFilters {
+  page: number
+  pageSize: number
+  sortBy?: string
+  sortDir?: 'asc' | 'desc'
+}
+
+export const productService = {
+  async list(params: IListProductsParams): Promise<IPaginatedResponse<IProductListItem>> {
+    const { data } = await http.get<IPaginatedResponse<IProductListItem>>('/products', { params })
+    return data
+  },
+
+  async getById(id: string): Promise<IProduct> {
+    const { data } = await http.get<IProduct>(`/products/${id}`)
+    return data
+  },
+
+  async create(values: TProductFormValues): Promise<IProduct> {
+    const { data } = await http.post<IProduct>('/products', values)
+    return data
+  },
+
+  async update(id: string, values: TProductFormValues): Promise<IProduct> {
+    const { data } = await http.put<IProduct>(`/products/${id}`, values)
+    return data
+  },
+
+  async deactivate(id: string): Promise<void> {
+    await http.post(`/products/${id}/deactivate`)
+  },
+
+  async duplicate(id: string): Promise<IProduct> {
+    const { data } = await http.post<IProduct>(`/products/${id}/duplicate`)
+    return data
+  },
+
+  async getSummary(id: string): Promise<IProductSummary> {
+    const { data } = await http.get<IProductSummary>(`/products/${id}/summary`)
+    return data
+  },
+
+  async getHistory(id: string): Promise<IProductHistoryEvent[]> {
+    const { data } = await http.get<IProductHistoryEvent[]>(`/products/${id}/history`)
+    return data
+  },
+
+  async import(file: File): Promise<IProductImportResult> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const { data } = await http.post<IProductImportResult>('/products/import', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return data
+  },
+
+  async export(filters: IProductFilters): Promise<Blob> {
+    const { data } = await http.get<Blob>('/products/export', {
+      params: filters,
+      responseType: 'blob',
+    })
+    return data
+  },
+}

@@ -1,0 +1,6 @@
+export { AdjustmentsPage } from './AdjustmentsPage'
+export { KardexPage } from './KardexPage'
+export { LocationsPage } from './LocationsPage'
+export { LotsPage } from './LotsPage'
+export { MovementsPage } from './MovementsPage'
+export { StockPage } from './StockPage'
