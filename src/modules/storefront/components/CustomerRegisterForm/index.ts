@@ -1,0 +1,1 @@
+export { CustomerRegisterForm } from './CustomerRegisterForm'

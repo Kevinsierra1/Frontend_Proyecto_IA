@@ -14,6 +14,7 @@ import { productsRoutes } from '@/modules/products'
 import { purchasesRoutes } from '@/modules/purchases'
 import { reportsRoutes } from '@/modules/reports'
 import { posRoutes, salesRoutes } from '@/modules/sales'
+import { storefrontRoutes } from '@/modules/storefront'
 import { suppliersRoutes } from '@/modules/suppliers'
 import { taxesRoutes } from '@/modules/taxes'
 import { unitsRoutes } from '@/modules/units'
@@ -114,6 +115,14 @@ export const router = createBrowserRouter([
             children: authRoutes,
           },
         ],
+      },
+      {
+        path: 'tienda',
+        lazy: async () => {
+          const { StorefrontLayout } = await import('@/layouts/StorefrontLayout')
+          return { Component: StorefrontLayout }
+        },
+        children: storefrontRoutes,
       },
       {
         lazy: async () => {
