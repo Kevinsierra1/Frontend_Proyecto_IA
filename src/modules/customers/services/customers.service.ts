@@ -1,21 +1,30 @@
 import { http } from '@/services/http'
 import type { IPaginatedResponse } from '@/types/api.types'
-import type {
-  ICustomer,
-  ICustomerFavoriteProduct,
-  ICustomerFilters,
-  ICustomerHistoryEvent,
-  ICustomerInvoiceSummary,
-  ICustomerListItem,
-  ICustomerOption,
-  ICustomerRecentPurchase,
-  ICustomerReturnSummary,
+import {
+  ECustomerDocumentType,
+  type ICustomer,
+  type ICustomerFavoriteProduct,
+  type ICustomerFilters,
+  type ICustomerHistoryEvent,
+  type ICustomerInvoiceSummary,
+  type ICustomerListItem,
+  type ICustomerOption,
+  type ICustomerRecentPurchase,
+  type ICustomerReturnSummary,
 } from '@/modules/customers/types/customer.types'
 import type { TCustomerFormValues } from '@/modules/customers/schemas/customer.schema'
 
 export interface IListCustomersParams extends ICustomerFilters {
   page: number
   pageSize: number
+}
+
+/** Backend's `CustomerDocumentType` enum member names (`Enum.Parse` target) vs. the frontend's short codes. */
+const DOCUMENT_TYPE_TO_BACKEND: Record<ECustomerDocumentType, string> = {
+  [ECustomerDocumentType.CC]: 'CedulaCiudadania',
+  [ECustomerDocumentType.CE]: 'CedulaExtranjeria',
+  [ECustomerDocumentType.NIT]: 'Nit',
+  [ECustomerDocumentType.PASSPORT]: 'Pasaporte',
 }
 
 export const customersService = {
@@ -30,17 +39,45 @@ export const customersService = {
   },
 
   async create(values: TCustomerFormValues): Promise<ICustomer> {
-    const { data } = await http.post<ICustomer>('/customers', values)
-    return data
+    const { data: created } = await http.post<ICustomer>('/customers', {
+      documentType: DOCUMENT_TYPE_TO_BACKEND[values.documentType],
+      documentNumber: values.document,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      businessName: null,
+      customerType: values.isFrequent ? 'Frequent' : 'Counter',
+      email: values.email,
+      phone: values.phone,
+      creditLimit: values.creditLimit,
+    })
+
+    if (values.country && values.city && values.address) {
+      await http.post(`/customers/${created.id}/addresses`, {
+        country: values.country,
+        department: values.department,
+        city: values.city,
+        addressLine: values.address,
+        postalCode: null,
+      })
+      return this.getById(created.id)
+    }
+
+    return created
   },
 
   async update(id: string, values: TCustomerFormValues): Promise<ICustomer> {
-    const { data } = await http.put<ICustomer>(`/customers/${id}`, values)
-    return data
+    await http.put(`/customers/${id}`, {
+      firstName: values.firstName,
+      lastName: values.lastName,
+      businessName: null,
+      email: values.email,
+      phone: values.phone,
+    })
+    return this.getById(id)
   },
 
   async deactivate(id: string): Promise<void> {
-    await http.post(`/customers/${id}/deactivate`)
+    await http.post(`/customers/${id}/block`)
   },
 
   async searchOptions(search: string): Promise<ICustomerOption[]> {

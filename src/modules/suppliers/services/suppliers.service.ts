@@ -29,12 +29,55 @@ export const suppliersService = {
   },
 
   async create(values: TSupplierFormValues): Promise<ISupplier> {
-    const { data } = await http.post<ISupplier>('/suppliers', values)
-    return data
+    const { data: created } = await http.post<ISupplier>('/suppliers', {
+      taxId: values.nit,
+      businessName: values.name,
+      commercialName: null,
+      email: values.email,
+      phone: values.phone,
+      website: null,
+      paymentTerms: values.paymentTerms,
+      deliveryTime: values.deliveryTime,
+      notes: values.notes,
+    })
+
+    if (values.contactName) {
+      await http.post(`/suppliers/${created.id}/contacts`, {
+        fullName: values.contactName,
+        position: null,
+        email: values.email,
+        phone: values.phone,
+      })
+    }
+
+    if (values.country && values.city && values.address) {
+      await http.post(`/suppliers/${created.id}/addresses`, {
+        country: values.country,
+        department: values.department,
+        city: values.city,
+        addressLine: values.address,
+        postalCode: null,
+      })
+    }
+
+    if (!values.contactName && !(values.country && values.city && values.address)) {
+      return created
+    }
+
+    return this.getById(created.id)
   },
 
   async update(id: string, values: TSupplierFormValues): Promise<ISupplier> {
-    const { data } = await http.put<ISupplier>(`/suppliers/${id}`, values)
+    const { data } = await http.put<ISupplier>(`/suppliers/${id}`, {
+      businessName: values.name,
+      commercialName: null,
+      email: values.email,
+      phone: values.phone,
+      website: null,
+      paymentTerms: values.paymentTerms,
+      deliveryTime: values.deliveryTime,
+      notes: values.notes,
+    })
     return data
   },
 
