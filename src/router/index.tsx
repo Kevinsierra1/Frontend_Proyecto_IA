@@ -3,6 +3,8 @@ import { createBrowserRouter } from 'react-router'
 import { administrationRoutes } from '@/modules/administration'
 import { authRoutes } from '@/modules/auth'
 import { billingRoutes } from '@/modules/billing'
+import { brandsRoutes } from '@/modules/brands'
+import { categoriesRoutes } from '@/modules/categories'
 import { customersRoutes } from '@/modules/customers'
 import { dashboardRoutes } from '@/modules/dashboard'
 import { errorRoutes } from '@/modules/errors'
@@ -13,6 +15,8 @@ import { purchasesRoutes } from '@/modules/purchases'
 import { reportsRoutes } from '@/modules/reports'
 import { posRoutes, salesRoutes } from '@/modules/sales'
 import { suppliersRoutes } from '@/modules/suppliers'
+import { taxesRoutes } from '@/modules/taxes'
+import { unitsRoutes } from '@/modules/units'
 import { RootErrorBoundary } from './RootErrorBoundary'
 import { AuthGuard } from './protected'
 import { GuestGuard } from './guest'
@@ -34,6 +38,22 @@ export const router = createBrowserRouter([
               {
                 path: 'catalog/products',
                 children: productsRoutes,
+              },
+              {
+                path: 'catalog/categories',
+                children: categoriesRoutes,
+              },
+              {
+                path: 'catalog/brands',
+                children: brandsRoutes,
+              },
+              {
+                path: 'catalog/units',
+                children: unitsRoutes,
+              },
+              {
+                path: 'catalog/taxes',
+                children: taxesRoutes,
               },
               {
                 path: 'inventory',
