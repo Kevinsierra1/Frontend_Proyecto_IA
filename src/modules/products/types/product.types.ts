@@ -34,6 +34,15 @@ export interface IProductGalleryImage {
   position: number
 }
 
+/** A sellable presentation of a product (e.g. "Botella 750ml", "Caja x12") — a child collection, not a single FK on Product. */
+export interface IPresentation {
+  id: string
+  productId: string
+  name: string
+  volumeMilliliters: number
+  equivalentUnits: number
+}
+
 /** Full product record as returned by the API. */
 export interface IProduct {
   id: string

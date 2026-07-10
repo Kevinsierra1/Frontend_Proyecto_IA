@@ -9,7 +9,13 @@ import { ConfirmDialog } from '@/shared/dialogs'
 import { EmptyState } from '@/shared/components/feedback/EmptyState'
 import { CardSkeleton } from '@/shared/components/feedback/Skeletons'
 import { Content, PageHeader } from '@/shared/layout'
-import { InventoryCard, PriceCard, ProductHistory, ProductStatusBadge } from '@/modules/products/components'
+import {
+  InventoryCard,
+  PresentationsManager,
+  PriceCard,
+  ProductHistory,
+  ProductStatusBadge,
+} from '@/modules/products/components'
 import {
   useDeactivateProduct,
   useDuplicateProduct,
@@ -85,6 +91,7 @@ export function ProductDetailPage() {
             <Tabs defaultValue="info">
               <TabsList>
                 <TabsTrigger value="info">Información</TabsTrigger>
+                <TabsTrigger value="presentations">Presentaciones</TabsTrigger>
                 <TabsTrigger value="media">Multimedia</TabsTrigger>
                 <TabsTrigger value="history">Historial</TabsTrigger>
               </TabsList>
@@ -103,6 +110,10 @@ export function ProductDetailPage() {
                     <DetailItem label="Presentación" value={product.presentationName} />
                     <DetailItem label="Unidad" value={product.unitName} />
                   </dl>
+                </TabsContent>
+
+                <TabsContent value="presentations">
+                  <PresentationsManager productId={product.id} />
                 </TabsContent>
 
                 <TabsContent value="media">

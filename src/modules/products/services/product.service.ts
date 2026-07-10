@@ -1,6 +1,7 @@
 import { http } from '@/services/http'
 import type { IPaginatedResponse } from '@/types/api.types'
 import type {
+  IPresentation,
   IProduct,
   IProductFilters,
   IProductHistoryEvent,
@@ -9,6 +10,7 @@ import type {
   IProductSummary,
 } from '@/modules/products/types/product.types'
 import type { TProductFormValues } from '@/modules/products/schemas/product.schema'
+import type { TPresentationFormValues } from '@/modules/products/schemas/presentation.schema'
 
 export interface IListProductsParams extends IProductFilters {
   page: number
@@ -72,5 +74,19 @@ export const productService = {
       responseType: 'blob',
     })
     return data
+  },
+
+  async getPresentations(productId: string): Promise<IPresentation[]> {
+    const { data } = await http.get<IPresentation[]>(`/products/${productId}/presentations`)
+    return data
+  },
+
+  async createPresentation(productId: string, values: TPresentationFormValues): Promise<IPresentation> {
+    const { data } = await http.post<IPresentation>(`/products/${productId}/presentations`, values)
+    return data
+  },
+
+  async removePresentation(productId: string, presentationId: string): Promise<void> {
+    await http.delete(`/products/${productId}/presentations/${presentationId}`)
   },
 }

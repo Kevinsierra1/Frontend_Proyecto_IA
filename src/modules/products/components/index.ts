@@ -1,4 +1,5 @@
 export { InventoryCard, type InventoryCardProps } from './InventoryCard'
+export { PresentationsManager, type PresentationsManagerProps } from './PresentationsManager'
 export { PriceCard, type PriceCardProps } from './PriceCard'
 export { ProductCard, type ProductCardProps } from './ProductCard'
 export { ProductFilters, type ProductFiltersProps } from './ProductFilters'

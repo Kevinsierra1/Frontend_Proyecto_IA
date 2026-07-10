@@ -69,7 +69,7 @@ export const inventoryService = {
   },
 
   async listLocations(params: TListLocationsParams): Promise<IPaginatedResponse<ILocation>> {
-    const { data } = await http.get<IPaginatedResponse<ILocation>>('/locations', { params })
+    const { data } = await http.get<IPaginatedResponse<ILocation>>('/warehouses', { params })
     return data
   },
 
@@ -84,7 +84,7 @@ export const inventoryService = {
   },
 
   async getLocationOptions(): Promise<ILocationOption[]> {
-    const { data } = await http.get<ILocationOption[]>('/locations/options')
+    const { data } = await http.get<ILocationOption[]>('/warehouses/options')
     return data
   },
 }

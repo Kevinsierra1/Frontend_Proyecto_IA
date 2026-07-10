@@ -41,7 +41,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'products', label: 'Productos', to: '/catalog/products' },
       { id: 'categories', label: 'Categorías', to: '/catalog/categories' },
       { id: 'brands', label: 'Marcas', to: '/catalog/brands' },
-      { id: 'presentations', label: 'Presentaciones', to: '/catalog/presentations' },
       { id: 'units', label: 'Unidades', to: '/catalog/units' },
       { id: 'taxes', label: 'Impuestos', to: '/catalog/taxes' },
     ],
