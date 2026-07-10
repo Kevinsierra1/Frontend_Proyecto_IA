@@ -13,7 +13,7 @@ export interface IListNotesParams extends INoteFilters {
  * created manually, so this factory avoids duplicating two identical
  * services that would only differ by base URL.
  */
-export function createNoteService<TNote>(basePath: '/billing/credit-notes' | '/billing/debit-notes') {
+export function createNoteService<TNote>(basePath: '/credit-notes' | '/debit-notes') {
   return {
     async list(params: IListNotesParams): Promise<IPaginatedResponse<INoteListItem>> {
       const { data } = await http.get<IPaginatedResponse<INoteListItem>>(basePath, { params })

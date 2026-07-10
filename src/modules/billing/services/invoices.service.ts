@@ -10,25 +10,25 @@ export interface IListInvoicesParams extends IInvoiceFilters {
 
 export const invoicesService = {
   async list(params: IListInvoicesParams): Promise<IPaginatedResponse<IInvoiceListItem>> {
-    const { data } = await http.get<IPaginatedResponse<IInvoiceListItem>>('/billing/invoices', { params })
+    const { data } = await http.get<IPaginatedResponse<IInvoiceListItem>>('/invoices', { params })
     return data
   },
 
   async getById(id: string): Promise<IInvoice> {
-    const { data } = await http.get<IInvoice>(`/billing/invoices/${id}`)
+    const { data } = await http.get<IInvoice>(`/invoices/${id}`)
     return data
   },
 
   async void(id: string): Promise<void> {
-    await http.post(`/billing/invoices/${id}/void`)
+    await http.post(`/invoices/${id}/void`)
   },
 
   async resend(id: string, values: TResendInvoiceFormValues): Promise<void> {
-    await http.post(`/billing/invoices/${id}/resend`, values)
+    await http.post(`/invoices/${id}/resend`, values)
   },
 
   async downloadPdf(id: string): Promise<Blob> {
-    const { data } = await http.get<Blob>(`/billing/invoices/${id}/pdf`, { responseType: 'blob' })
+    const { data } = await http.get<Blob>(`/invoices/${id}/pdf`, { responseType: 'blob' })
     return data
   },
 }
