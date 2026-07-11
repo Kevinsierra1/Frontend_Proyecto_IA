@@ -1,4 +1,6 @@
 export { CustomerLoginForm } from './CustomerLoginForm'
 export { CustomerRegisterForm } from './CustomerRegisterForm'
+export { FulfillmentBadge } from './FulfillmentBadge'
 export { OrderStatusBadge } from './OrderStatusBadge'
 export { ProductCard } from './ProductCard'
+export { RecentOrdersWidget } from './RecentOrdersWidget'

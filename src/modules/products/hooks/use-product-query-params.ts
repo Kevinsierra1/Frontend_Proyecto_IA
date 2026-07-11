@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router'
 
 import { DEFAULT_PRODUCT_PAGE_SIZE } from '@/modules/products/constants/product.constants'
 import type { IListProductsParams } from '@/modules/products/services/product.service'
-import type { EProductStatus, IProductFilters } from '@/modules/products/types/product.types'
+import type { EProductStatus } from '@/modules/products/types/product.types'
 
 /**
  * Reads/writes the products list filters, search, sort and pagination to
@@ -19,7 +19,6 @@ export function useProductQueryParams() {
     categoryId: searchParams.get('categoryId'),
     brandId: searchParams.get('brandId'),
     status: (searchParams.get('status') as EProductStatus | null) ?? null,
-    stock: (searchParams.get('stock') as IProductFilters['stock'] | null) ?? 'all',
     sortBy: searchParams.get('sortBy') ?? undefined,
     sortDir: (searchParams.get('sortDir') as 'asc' | 'desc' | null) ?? undefined,
   }

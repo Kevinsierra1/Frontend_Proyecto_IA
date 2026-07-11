@@ -5,7 +5,7 @@ import { ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { OrderStatusBadge } from '@/modules/storefront/components'
+import { FulfillmentBadge, OrderStatusBadge } from '@/modules/storefront/components'
 import { useMyOrders } from '@/modules/storefront/hooks'
 import { formatCurrencyCOP } from '@/utils/currency'
 
@@ -38,6 +38,7 @@ export function OrderHistoryPage() {
                     year: 'numeric',
                   })}
                 </p>
+                <FulfillmentBadge fulfillmentType={order.fulfillmentType} />
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-medium text-foreground">

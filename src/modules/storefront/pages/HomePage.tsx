@@ -4,7 +4,7 @@ import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDebounce } from '@/shared/hooks'
-import { ProductCard } from '@/modules/storefront/components'
+import { ProductCard, RecentOrdersWidget } from '@/modules/storefront/components'
 import { useStorefrontCategories, useStorefrontProducts } from '@/modules/storefront/hooks'
 
 export function HomePage() {
@@ -23,6 +23,8 @@ export function HomePage() {
           momento de pagar.
         </p>
       </div>
+
+      <RecentOrdersWidget />
 
       <div className="relative mx-auto max-w-xl">
         <Search

@@ -17,6 +17,15 @@ export const ESaleStatus = {
 } as const
 export type ESaleStatus = (typeof ESaleStatus)[keyof typeof ESaleStatus]
 
+// Matches the backend's `FulfillmentType.ToString()` (PascalCase C# enum name), unlike this file's
+// other enums (lowercase-underscore) — only storefront orders carry a real distinction, a POS sale is
+// always backfilled to Pickup.
+export const EFulfillmentType = {
+  PICKUP: 'Pickup',
+  DELIVERY: 'Delivery',
+} as const
+export type EFulfillmentType = (typeof EFulfillmentType)[keyof typeof EFulfillmentType]
+
 export interface IPOSProduct {
   id: string
   name: string
@@ -95,6 +104,7 @@ export interface ISaleListItem {
   paymentMethod: EPaymentMethod
   total: number
   status: ESaleStatus
+  fulfillmentType: EFulfillmentType
 }
 
 export interface ISaleFilters {
@@ -120,6 +130,11 @@ export interface ISale {
   taxes: number
   total: number
   payments: IPaymentSplit[]
+  fulfillmentType: EFulfillmentType
+  deliveryRecipientName: string | null
+  deliveryPhone: string | null
+  deliveryAddress: string | null
+  preferredPaymentMethod: string | null
 }
 
 export interface ISaleHistoryEvent {

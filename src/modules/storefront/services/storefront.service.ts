@@ -5,6 +5,7 @@ import type {
   IPlaceOrderPayload,
   IPlaceOrderResponse,
   IStorefrontCategory,
+  IStorefrontPaymentMethod,
   IStorefrontProduct,
 } from '@/modules/storefront/types/storefront.types'
 
@@ -23,6 +24,11 @@ export const storefrontService = {
 
   async listCategories(): Promise<IStorefrontCategory[]> {
     const { data } = await storefrontHttp.get<IStorefrontCategory[]>('/storefront/categories')
+    return data
+  },
+
+  async listPaymentMethods(): Promise<IStorefrontPaymentMethod[]> {
+    const { data } = await storefrontHttp.get<IStorefrontPaymentMethod[]>('/storefront/payment-methods')
     return data
   },
 

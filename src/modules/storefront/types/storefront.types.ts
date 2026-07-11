@@ -56,6 +56,11 @@ export interface ICustomerProfile {
   email: string
 }
 
+export const FULFILLMENT_TYPE_OPTIONS = [
+  { value: 'Pickup', label: 'Recoger en tienda' },
+  { value: 'Delivery', label: 'Domicilio' },
+] as const
+
 export interface IPlaceOrderLine {
   productId: string
   quantity: number
@@ -63,6 +68,11 @@ export interface IPlaceOrderLine {
 
 export interface IPlaceOrderPayload {
   lines: IPlaceOrderLine[]
+  fulfillmentType: string
+  deliveryRecipientName?: string | null
+  deliveryPhone?: string | null
+  deliveryAddress?: string | null
+  preferredPaymentMethod: string
 }
 
 export interface IPlaceOrderResponse {
@@ -70,6 +80,14 @@ export interface IPlaceOrderResponse {
   saleNumber: string
   status: string
   total: number
+  fulfillmentType: string
+  deliveryAddress: string | null
+  preferredPaymentMethod: string | null
+}
+
+export interface IStorefrontPaymentMethod {
+  name: string
+  type: string
 }
 
 export interface IOrderListItem {
@@ -81,4 +99,5 @@ export interface IOrderListItem {
   paymentMethod: string
   total: number
   status: string
+  fulfillmentType: string
 }

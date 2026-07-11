@@ -1,12 +1,11 @@
 import * as React from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { Package, Pencil, Power, ShoppingCart, TrendingUp, Upload } from 'lucide-react'
+import { Pencil, Power, ShoppingCart, TrendingUp, Upload } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/shared/dialogs'
-import { EmptyState } from '@/shared/components/feedback/EmptyState'
 import { CardSkeleton } from '@/shared/components/feedback/Skeletons'
 import { Content, PageHeader } from '@/shared/layout'
 import {
@@ -55,7 +54,7 @@ export function ProductDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={product.name}
-        description={`SKU: ${product.sku}${product.barcode ? ` · Código de barras: ${product.barcode}` : ''}`}
+        description={`SKU: ${product.sku}`}
         actions={
           <>
             <Button
@@ -92,7 +91,6 @@ export function ProductDetailPage() {
               <TabsList>
                 <TabsTrigger value="info">Información</TabsTrigger>
                 <TabsTrigger value="presentations">Presentaciones</TabsTrigger>
-                <TabsTrigger value="media">Multimedia</TabsTrigger>
                 <TabsTrigger value="history">Historial</TabsTrigger>
               </TabsList>
 
@@ -107,32 +105,18 @@ export function ProductDetailPage() {
                   <dl className="grid grid-cols-2 gap-y-3 text-sm sm:grid-cols-3">
                     <DetailItem label="Categoría" value={product.categoryName} />
                     <DetailItem label="Marca" value={product.brandName} />
-                    <DetailItem label="Presentación" value={product.presentationName} />
                     <DetailItem label="Unidad" value={product.unitName} />
+                    {product.alcoholPercentage != null && (
+                      <DetailItem label="Grado alcohólico" value={`${product.alcoholPercentage}%`} />
+                    )}
+                    {product.volumeMilliliters != null && (
+                      <DetailItem label="Volumen" value={`${product.volumeMilliliters} ml`} />
+                    )}
                   </dl>
                 </TabsContent>
 
                 <TabsContent value="presentations">
                   <PresentationsManager productId={product.id} />
-                </TabsContent>
-
-                <TabsContent value="media">
-                  {product.mainImageUrl || product.gallery.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {[product.mainImageUrl, ...product.gallery.map((image) => image.url)]
-                        .filter((url): url is string => Boolean(url))
-                        .map((url) => (
-                          <img
-                            key={url}
-                            src={url}
-                            alt={product.name}
-                            className="aspect-square w-full rounded-input border object-cover"
-                          />
-                        ))}
-                    </div>
-                  ) : (
-                    <EmptyState icon={<Package className="size-6" />} title="Sin imágenes registradas" />
-                  )}
                 </TabsContent>
 
                 <TabsContent value="history">
@@ -143,20 +127,8 @@ export function ProductDetailPage() {
           </div>
 
           <div className="space-y-4">
-            <PriceCard
-              purchasePrice={product.purchasePrice}
-              salePrice={product.salePrice}
-              ivaRate={product.ivaRate}
-              maxDiscount={product.maxDiscount}
-            />
-            <InventoryCard
-              currentStock={product.currentStock}
-              minStock={product.minStock}
-              maxStock={product.maxStock}
-              tracksLots={product.tracksLots}
-              tracksExpiration={product.tracksExpiration}
-              allowsFractioning={product.allowsFractioning}
-            />
+            <PriceCard price={product.price} margin={summary?.margin} profitability={summary?.profitability} />
+            <InventoryCard currentStock={summary?.currentStock ?? 0} />
             {summary && (
               <Card className="gap-3 py-5">
                 <CardHeader className="flex flex-row items-center justify-between">
@@ -169,10 +141,6 @@ export function ProductDetailPage() {
                       <ShoppingCart className="size-3.5" /> Ventas este mes
                     </span>
                     <span className="font-medium text-foreground">{summary.salesThisMonth}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Rentabilidad</span>
-                    <span className="font-medium text-foreground">{summary.profitability.toFixed(1)}%</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Última compra</span>

@@ -1,19 +1,20 @@
 import { http } from '@/services/http'
 import type { IPaginatedResponse } from '@/types/api.types'
-import type { TAdjustmentFormValues } from '@/modules/inventory/schemas/adjustment.schema'
-import type {
-  IAdjustment,
-  IInventorySummary,
-  ILocation,
-  ILocationOption,
-  ILot,
-  ILotOption,
-  IMovement,
-  IMovementFilters,
-  IMovementPoint,
-  IProductOption,
-  IStockFilters,
-  IStockItem,
+import { ADJUSTMENT_REASON_LABEL, type TAdjustmentFormValues } from '@/modules/inventory/schemas/adjustment.schema'
+import {
+  EAdjustmentType,
+  type IAdjustment,
+  type IInventorySummary,
+  type ILocation,
+  type ILocationOption,
+  type ILot,
+  type ILotOption,
+  type IMovement,
+  type IMovementFilters,
+  type IMovementPoint,
+  type IProductOption,
+  type IStockFilters,
+  type IStockItem,
 } from '@/modules/inventory/types/inventory.types'
 
 export interface IListParams {
@@ -63,9 +64,35 @@ export const inventoryService = {
     return data
   },
 
-  async createAdjustment(values: TAdjustmentFormValues): Promise<IAdjustment> {
-    const { data } = await http.post<IAdjustment>('/inventory/adjustments', values)
-    return data
+  async createAdjustment(values: TAdjustmentFormValues): Promise<void> {
+    // Real backend contract: two separate endpoints, no unified `/inventory/adjustments` POST, and
+    // neither accepts a `notes`/`lotId` — increasing always creates a new lot (needs a unit cost),
+    // decreasing always consumes FIFO automatically. `Reason`/`ReferenceDocument` are the only two
+    // string slots the domain actually persists — the chosen reason's label goes in both, since
+    // there's nowhere else for it to end up (see ADJUSTMENT_REASON_LABEL usage below).
+    const reasonLabel = ADJUSTMENT_REASON_LABEL[values.reason] ?? values.reason
+
+    if (values.type === EAdjustmentType.INCREASE) {
+      await http.post('/inventory/adjustments/increase', {
+        warehouseId: values.warehouseId,
+        productId: values.productId,
+        quantity: values.quantity,
+        unitCost: values.unitCost,
+        currency: 'COP',
+        lotNumber: `AJU-${Date.now()}`,
+        reason: reasonLabel,
+        referenceDocument: reasonLabel,
+      })
+      return
+    }
+
+    await http.post('/inventory/adjustments/decrease', {
+      warehouseId: values.warehouseId,
+      productId: values.productId,
+      quantity: values.quantity,
+      reason: reasonLabel,
+      referenceDocument: reasonLabel,
+    })
   },
 
   async listLocations(params: TListLocationsParams): Promise<IPaginatedResponse<ILocation>> {

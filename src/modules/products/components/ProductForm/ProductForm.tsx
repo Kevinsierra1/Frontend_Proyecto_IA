@@ -13,30 +13,31 @@ import {
 import { ClassificationTab } from './ClassificationTab'
 import { CommercialTab } from './CommercialTab'
 import { GeneralInfoTab } from './GeneralInfoTab'
-import { InventoryTab } from './InventoryTab'
-import { MediaTab } from './MediaTab'
 
 export interface ProductFormProps {
   defaultValues?: TProductFormValues
   onSubmit: (values: TProductFormValues) => void
   isSubmitting?: boolean
   submitLabel?: string
+  /** True when editing an existing product — locks the SKU field (immutable once created). */
+  isEditMode?: boolean
 }
 
 const TABS = [
   { value: 'general', label: 'Información General' },
   { value: 'classification', label: 'Clasificación' },
   { value: 'commercial', label: 'Comercial' },
-  { value: 'inventory', label: 'Inventario' },
-  { value: 'media', label: 'Multimedia' },
 ] as const
 
-/** Create/Edit product form, split into tabs instead of one long form (FDS-003 §6). */
+/** Create/Edit product form, split into tabs instead of one long form. Presentaciones/imágenes/
+ * códigos de barra viven en sus propias pestañas del detalle del producto, no aquí — son
+ * sub-recursos que solo tienen sentido una vez el producto ya existe. */
 export function ProductForm({
   defaultValues = PRODUCT_FORM_DEFAULT_VALUES,
   onSubmit,
   isSubmitting = false,
   submitLabel = 'Guardar producto',
+  isEditMode = false,
 }: ProductFormProps) {
   const navigate = useNavigate()
 
@@ -59,19 +60,13 @@ export function ProductForm({
 
           <div className="mt-6 rounded-card border bg-card p-6">
             <TabsContent value="general">
-              <GeneralInfoTab control={form.control} />
+              <GeneralInfoTab control={form.control} skuLocked={isEditMode} />
             </TabsContent>
             <TabsContent value="classification">
               <ClassificationTab control={form.control} />
             </TabsContent>
             <TabsContent value="commercial">
               <CommercialTab control={form.control} />
-            </TabsContent>
-            <TabsContent value="inventory">
-              <InventoryTab control={form.control} />
-            </TabsContent>
-            <TabsContent value="media">
-              <MediaTab control={form.control} />
             </TabsContent>
           </div>
         </Tabs>

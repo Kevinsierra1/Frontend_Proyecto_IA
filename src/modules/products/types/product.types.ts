@@ -8,30 +8,9 @@ export const EProductStatus = {
 } as const
 export type EProductStatus = (typeof EProductStatus)[keyof typeof EProductStatus]
 
-export const ELiquorType = {
-  WHISKY: 'whisky',
-  RON: 'ron',
-  VODKA: 'vodka',
-  GINEBRA: 'ginebra',
-  TEQUILA: 'tequila',
-  VINO: 'vino',
-  CERVEZA: 'cerveza',
-  AGUARDIENTE: 'aguardiente',
-  BRANDY: 'brandy',
-  LICOR: 'licor',
-  OTRO: 'otro',
-} as const
-export type ELiquorType = (typeof ELiquorType)[keyof typeof ELiquorType]
-
 export interface ICatalogOption {
   id: string
   name: string
-}
-
-export interface IProductGalleryImage {
-  id: string
-  url: string
-  position: number
 }
 
 /** A sellable presentation of a product (e.g. "Botella 750ml", "Caja x12") — a child collection, not a single FK on Product. */
@@ -43,11 +22,12 @@ export interface IPresentation {
   equivalentUnits: number
 }
 
-/** Full product record as returned by the API. */
+/** Full product record as returned by the API — mirrors the backend's `ProductResponse` exactly.
+ * Barcodes/images/presentations/taxes are separate per-product sub-resources (their own endpoints),
+ * not inline fields here. */
 export interface IProduct {
   id: string
   sku: string
-  barcode: string | null
   name: string
   description: string | null
   status: EProductStatus
@@ -56,46 +36,24 @@ export interface IProduct {
   categoryName: string
   brandId: string
   brandName: string
-  liquorType: ELiquorType
-  presentationId: string
-  presentationName: string
   unitId: string
   unitName: string
 
-  purchasePrice: number
-  salePrice: number
-  ivaRate: number
-  maxDiscount: number
-
-  minStock: number
-  maxStock: number
-  tracksLots: boolean
-  tracksExpiration: boolean
-  allowsFractioning: boolean
-
-  mainImageUrl: string | null
-  gallery: IProductGalleryImage[]
-
-  currentStock: number
-  createdAt: string
-  updatedAt: string
+  price: number
+  currency: string
+  alcoholPercentage: number | null
+  volumeMilliliters: number | null
 }
 
-/** Denormalized row shape used by the products DataTable. */
+/** Denormalized row shape used by the products DataTable — same real fields as `IProduct`. */
 export interface IProductListItem {
   id: string
   sku: string
-  barcode: string | null
   name: string
   categoryName: string
   brandName: string
-  presentationName: string
-  purchasePrice: number
-  salePrice: number
-  currentStock: number
-  minStock: number
+  price: number
   status: EProductStatus
-  mainImageUrl: string | null
 }
 
 export interface IProductFilters {
@@ -103,7 +61,6 @@ export interface IProductFilters {
   categoryId: string | null
   brandId: string | null
   status: EProductStatus | null
-  stock: 'all' | 'critical' | 'out'
 }
 
 export interface IProductSummary {

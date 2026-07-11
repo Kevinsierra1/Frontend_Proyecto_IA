@@ -2,12 +2,13 @@ import type React from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { Store, Truck } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { DataTableColumnHeader } from '@/shared/table/DataTable'
 import { PAYMENT_METHOD_LABEL, SALE_STATUS_LABEL, SALE_STATUS_VARIANT } from '@/modules/sales/constants/sale.constants'
-import type { ISaleListItem } from '@/modules/sales/types/sale.types'
+import { EFulfillmentType, type ISaleListItem } from '@/modules/sales/types/sale.types'
 import { formatCurrencyCOP } from '@/utils/currency'
 
 export interface SalesColumnsOptions {
@@ -60,6 +61,23 @@ export function buildSalesColumns({ renderActions }: SalesColumnsOptions): Colum
       cell: ({ row }) => (
         <Badge variant={SALE_STATUS_VARIANT[row.original.status]}>{SALE_STATUS_LABEL[row.original.status]}</Badge>
       ),
+      enableSorting: false,
+    },
+    {
+      accessorKey: 'fulfillmentType',
+      header: 'Entrega',
+      cell: ({ row }) =>
+        row.original.fulfillmentType === EFulfillmentType.DELIVERY ? (
+          <Badge variant="info" className="gap-1.5">
+            <Truck className="size-3" />
+            Domicilio
+          </Badge>
+        ) : (
+          <Badge variant="neutral" className="gap-1.5">
+            <Store className="size-3" />
+            Tienda
+          </Badge>
+        ),
       enableSorting: false,
     },
     {

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useParams } from 'react-router'
-import { Package, RotateCcw, XCircle } from 'lucide-react'
+import { Package, RotateCcw, Store, Truck, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
@@ -17,7 +17,7 @@ import { Content, PageHeader } from '@/shared/layout'
 import { SaleReturnDialog } from '@/modules/sales/components'
 import { PAYMENT_METHOD_LABEL, SALE_STATUS_LABEL, SALE_STATUS_VARIANT } from '@/modules/sales/constants/sale.constants'
 import { useSale, useSaleHistory, useVoidSale } from '@/modules/sales/hooks'
-import { ESaleStatus } from '@/modules/sales/types/sale.types'
+import { EFulfillmentType, ESaleStatus } from '@/modules/sales/types/sale.types'
 import { formatCurrencyCOP } from '@/utils/currency'
 
 export function SaleDetailPage() {
@@ -212,6 +212,46 @@ export function SaleDetailPage() {
                   <span className="text-muted-foreground">Total</span>
                   <span className="text-base font-semibold text-foreground">{formatCurrencyCOP(sale.total)}</span>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card className="gap-3 py-5">
+              <CardHeader>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Entrega</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <Badge variant={sale.fulfillmentType === EFulfillmentType.DELIVERY ? 'info' : 'neutral'} className="gap-1.5">
+                  {sale.fulfillmentType === EFulfillmentType.DELIVERY ? (
+                    <Truck className="size-3" />
+                  ) : (
+                    <Store className="size-3" />
+                  )}
+                  {sale.fulfillmentType === EFulfillmentType.DELIVERY ? 'Domicilio' : 'Recoger en tienda'}
+                </Badge>
+
+                {sale.fulfillmentType === EFulfillmentType.DELIVERY && (
+                  <div className="space-y-1 pt-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Recibe</span>
+                      <span className="font-medium text-foreground">{sale.deliveryRecipientName}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Teléfono</span>
+                      <span className="font-medium text-foreground">{sale.deliveryPhone}</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="shrink-0 text-muted-foreground">Dirección</span>
+                      <span className="text-right font-medium text-foreground">{sale.deliveryAddress}</span>
+                    </div>
+                  </div>
+                )}
+
+                {sale.preferredPaymentMethod && (
+                  <div className="flex items-center justify-between border-t pt-2">
+                    <span className="text-muted-foreground">Pago preferido</span>
+                    <span className="font-medium text-foreground">{sale.preferredPaymentMethod}</span>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

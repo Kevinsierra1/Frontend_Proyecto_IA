@@ -7,7 +7,6 @@ import { DataTableColumnHeader, createSelectionColumn } from '@/shared/table/Dat
 import { ProductStatusBadge } from '@/modules/products/components/ProductStatusBadge'
 import type { IProductListItem } from '@/modules/products/types/product.types'
 import { formatCurrencyCOP } from '@/utils/currency'
-import { cn } from '@/lib/utils'
 
 export interface ProductsColumnsOptions {
   renderActions: (product: IProductListItem) => React.ReactNode
@@ -21,18 +20,11 @@ export function buildProductsColumns({
     {
       id: 'image',
       header: '',
-      cell: ({ row }) =>
-        row.original.mainImageUrl ? (
-          <img
-            src={row.original.mainImageUrl}
-            alt={row.original.name}
-            className="size-9 rounded-sm border object-cover"
-          />
-        ) : (
-          <div className="flex size-9 items-center justify-center rounded-sm bg-muted text-muted-foreground">
-            <Package className="size-4" />
-          </div>
-        ),
+      cell: () => (
+        <div className="flex size-9 items-center justify-center rounded-sm bg-muted text-muted-foreground">
+          <Package className="size-4" />
+        </div>
+      ),
       enableSorting: false,
       enableHiding: false,
       size: 48,
@@ -63,31 +55,9 @@ export function buildProductsColumns({
       header: ({ column }) => <DataTableColumnHeader column={column} title="Marca" />,
     },
     {
-      accessorKey: 'presentationName',
-      header: 'Presentación',
-      enableSorting: false,
-    },
-    {
-      accessorKey: 'purchasePrice',
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Precio Compra" />,
-      cell: ({ row }) => formatCurrencyCOP(row.original.purchasePrice),
-    },
-    {
-      accessorKey: 'salePrice',
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Precio Venta" />,
-      cell: ({ row }) => formatCurrencyCOP(row.original.salePrice),
-    },
-    {
-      accessorKey: 'currentStock',
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Existencias" />,
-      cell: ({ row }) => {
-        const isCritical = row.original.currentStock <= row.original.minStock
-        return (
-          <span className={cn(isCritical && 'font-medium text-warning')}>
-            {row.original.currentStock}
-          </span>
-        )
-      },
+      accessorKey: 'price',
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Precio" />,
+      cell: ({ row }) => formatCurrencyCOP(row.original.price),
     },
     {
       accessorKey: 'status',

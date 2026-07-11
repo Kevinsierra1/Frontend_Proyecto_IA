@@ -31,12 +31,33 @@ export const productService = {
   },
 
   async create(values: TProductFormValues): Promise<IProduct> {
-    const { data } = await http.post<IProduct>('/products', values)
+    const { data } = await http.post<IProduct>('/products', {
+      sku: values.sku,
+      name: values.name,
+      description: values.description,
+      brandId: values.brandId,
+      categoryId: values.categoryId,
+      unitOfMeasureId: values.unitId,
+      price: values.price,
+      currency: 'COP',
+      alcoholPercentage: values.alcoholPercentage,
+      volumeMilliliters: values.volumeMilliliters,
+    })
     return data
   },
 
   async update(id: string, values: TProductFormValues): Promise<IProduct> {
-    const { data } = await http.put<IProduct>(`/products/${id}`, values)
+    const { data } = await http.put<IProduct>(`/products/${id}`, {
+      name: values.name,
+      description: values.description,
+      brandId: values.brandId,
+      categoryId: values.categoryId,
+      unitOfMeasureId: values.unitId,
+      price: values.price,
+      currency: 'COP',
+      alcoholPercentage: values.alcoholPercentage,
+      volumeMilliliters: values.volumeMilliliters,
+    })
     return data
   },
 

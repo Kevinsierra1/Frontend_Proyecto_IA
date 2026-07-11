@@ -35,6 +35,7 @@ export function ProductFormPage() {
             onSubmit={(values) => mutation.mutate(values)}
             isSubmitting={mutation.isPending}
             submitLabel={isEditMode ? 'Guardar cambios' : 'Crear producto'}
+            isEditMode={isEditMode}
           />
         )}
       </Content>

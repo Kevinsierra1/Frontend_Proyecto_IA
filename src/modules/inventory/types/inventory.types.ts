@@ -39,12 +39,12 @@ export const EAdjustmentStatus = {
 } as const
 export type EAdjustmentStatus = (typeof EAdjustmentStatus)[keyof typeof EAdjustmentStatus]
 
+/** Mirrors the backend's real `ProductOptionResponse` — no `tracksLots`/`currentStock` (neither
+ * exists on `Product`; real stock is per-warehouse, resolved separately). */
 export interface IProductOption {
   id: string
   name: string
   sku: string
-  tracksLots: boolean
-  currentStock: number
 }
 
 export interface ILotOption {

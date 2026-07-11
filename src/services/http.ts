@@ -94,6 +94,18 @@ http.interceptors.response.use(
             new ApiError(401, { message: 'Tu sesión ha expirado. Inicia sesión nuevamente.' }),
           )
         }
+
+        // The request that triggers the refresh must retry itself here, directly — it must NOT
+        // also call subscribeTokenRefresh below. notifyRefreshSubscribers (above) already drained
+        // and cleared refreshQueue for every request that queued up *while this one was awaiting
+        // the refresh; if this request queued itself too, it would push its callback in *after*
+        // the queue was already cleared, and that callback would then never run — its promise
+        // would hang forever (this is exactly what happened live: three requests 401'd at once,
+        // one triggered the refresh and silently hung forever while the other two, which queued
+        // correctly, succeeded).
+        originalRequest.headers = originalRequest.headers ?? new AxiosHeaders()
+        originalRequest.headers.set('Authorization', `Bearer ${newToken}`)
+        return http(originalRequest)
       }
 
       return new Promise((resolve, reject) => {
