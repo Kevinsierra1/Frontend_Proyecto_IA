@@ -47,7 +47,22 @@ export function buildSalesColumns({ renderActions }: SalesColumnsOptions): Colum
     {
       accessorKey: 'paymentMethod',
       header: 'Método',
-      cell: ({ row }) => PAYMENT_METHOD_LABEL[row.original.paymentMethod],
+      cell: ({ row }) => {
+        // Without a real registered Payment, `paymentMethod` defaults to "cash" — misleading for
+        // storefront/chatbot orders that already declared a preference. The chatbot's own confirm
+        // flow never registers a real Payment (no payment-collection step), so it can reach
+        // status "completed" while still only having a preference — `status` alone can't be used
+        // as the signal here, only `hasRegisteredPayment`.
+        const { hasRegisteredPayment, preferredPaymentMethod } = row.original
+        if (!hasRegisteredPayment && preferredPaymentMethod) {
+          return (
+            <span className="text-muted-foreground">
+              {preferredPaymentMethod} <span className="text-xs">(preferido)</span>
+            </span>
+          )
+        }
+        return PAYMENT_METHOD_LABEL[row.original.paymentMethod]
+      },
       enableSorting: false,
     },
     {

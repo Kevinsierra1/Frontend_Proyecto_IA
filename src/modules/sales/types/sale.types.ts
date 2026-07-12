@@ -105,6 +105,8 @@ export interface ISaleListItem {
   total: number
   status: ESaleStatus
   fulfillmentType: EFulfillmentType
+  preferredPaymentMethod: string | null
+  hasRegisteredPayment: boolean
 }
 
 export interface ISaleFilters {

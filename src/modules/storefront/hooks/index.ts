@@ -1,3 +1,4 @@
+export { useChatAssistant } from './use-chat-assistant'
 export { useCustomerLogin } from './use-customer-login'
 export { useCustomerLogout } from './use-customer-logout'
 export { useCustomerRegister } from './use-customer-register'

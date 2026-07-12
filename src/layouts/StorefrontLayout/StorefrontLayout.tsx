@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cartItemCount, useCartStore } from '@/shared/store/cart.store'
 import { useCustomerAuthStore } from '@/shared/store/customerAuth.store'
 import { useCustomerLogout } from '@/modules/storefront/hooks'
+import { ChatWidget } from '@/modules/storefront/components/ChatWidget'
 
 export function StorefrontLayout() {
   const items = useCartStore((state) => state.items)
@@ -67,6 +68,8 @@ export function StorefrontLayout() {
       <footer className="border-t px-6 py-4 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} SmartLiquor · Tu licorera de confianza
       </footer>
+
+      <ChatWidget />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+export { ChatWidget } from './ChatWidget'
 export { CustomerLoginForm } from './CustomerLoginForm'
 export { CustomerRegisterForm } from './CustomerRegisterForm'
 export { FulfillmentBadge } from './FulfillmentBadge'
