@@ -121,7 +121,18 @@ http.interceptors.response.use(
       })
     }
 
-    const body = error.response.data
+    // A request issued with responseType: 'blob' (PDF/export downloads) gets its error body back as
+    // a Blob too, not parsed JSON — body?.message would silently be undefined and mask the real
+    // backend error behind DEFAULT_ERROR_MESSAGE for every failed download, not just this one.
+    const rawBody = error.response.data
+    const body: IApiErrorBody | undefined =
+      rawBody instanceof Blob
+        ? await rawBody
+            .text()
+            .then((text) => JSON.parse(text) as IApiErrorBody)
+            .catch(() => undefined)
+        : rawBody
+
     const message = body?.message ?? DEFAULT_ERROR_MESSAGE
     return Promise.reject(new ApiError(status, { ...body, message }))
   },
