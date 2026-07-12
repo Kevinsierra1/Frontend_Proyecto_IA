@@ -12,4 +12,5 @@ export const customersKeys = {
   invoices: (id: string) => [...customersKeys.all, 'invoices', id] as const,
   returns: (id: string) => [...customersKeys.all, 'returns', id] as const,
   history: (id: string) => [...customersKeys.all, 'history', id] as const,
+  summary: ['customers', 'summary'] as const,
 }

@@ -11,6 +11,7 @@ import {
   type ICustomerOption,
   type ICustomerRecentPurchase,
   type ICustomerReturnSummary,
+  type ICustomerSummary,
 } from '@/modules/customers/types/customer.types'
 import type { TCustomerFormValues } from '@/modules/customers/schemas/customer.schema'
 
@@ -107,6 +108,11 @@ export const customersService = {
 
   async getHistory(id: string): Promise<ICustomerHistoryEvent[]> {
     const { data } = await http.get<ICustomerHistoryEvent[]>(`/customers/${id}/history`)
+    return data
+  },
+
+  async getSummary(): Promise<ICustomerSummary> {
+    const { data } = await http.get<ICustomerSummary>('/customers/summary')
     return data
   },
 }

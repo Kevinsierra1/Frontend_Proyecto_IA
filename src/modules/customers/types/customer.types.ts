@@ -103,3 +103,8 @@ export interface ICustomerHistoryEvent {
   userName: string
   createdAt: string
 }
+
+export interface ICustomerSummary {
+  totalCustomers: number
+  newThisMonth: number
+}
