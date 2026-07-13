@@ -1,6 +1,6 @@
 export { useCheckout, useSuspendSale } from './use-checkout'
 export { useCreateQuote } from './use-create-quote'
-export { useCreateSaleReturn, useSale, useSaleHistory, useVoidSale } from './use-sale'
+export { useConfirmAndCollectSale, useCreateSaleReturn, useSale, useSaleHistory, useVoidSale } from './use-sale'
 export { useSaleQueryParams } from './use-sale-query-params'
 export { useSales } from './use-sales'
 export { useSalesHourlyChart, useSalesSummary } from './use-sales-summary'

@@ -3,8 +3,10 @@ import type { IPaginatedResponse } from '@/types/api.types'
 import type { TSaleReturnFormValues } from '@/modules/sales/schemas/sale-return.schema'
 import type {
   ICheckoutPayload,
+  IConfirmSaleResult,
   ICustomerOption,
   IPOSProduct,
+  IRegisterPaymentPayload,
   ISale,
   ISaleFilters,
   ISaleHistoryEvent,
@@ -84,5 +86,14 @@ export const salesService = {
 
   async createReturn(values: TSaleReturnFormValues): Promise<void> {
     await http.post('/sales/returns', values)
+  },
+
+  async confirmSale(id: string): Promise<IConfirmSaleResult> {
+    const { data } = await http.post<IConfirmSaleResult>(`/sales/${id}/confirm`)
+    return data
+  },
+
+  async registerPayment(payload: IRegisterPaymentPayload): Promise<void> {
+    await http.post('/payments', payload)
   },
 }

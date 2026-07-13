@@ -7,7 +7,13 @@ import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { DataTableColumnHeader } from '@/shared/table/DataTable'
-import { PAYMENT_METHOD_LABEL, SALE_STATUS_LABEL, SALE_STATUS_VARIANT } from '@/modules/sales/constants/sale.constants'
+import {
+  PAYMENT_METHOD_LABEL,
+  SALE_ORIGIN_LABEL,
+  SALE_ORIGIN_VARIANT,
+  SALE_STATUS_LABEL,
+  SALE_STATUS_VARIANT,
+} from '@/modules/sales/constants/sale.constants'
 import { EFulfillmentType, type ISaleListItem } from '@/modules/sales/types/sale.types'
 import { formatCurrencyCOP } from '@/utils/currency'
 
@@ -76,6 +82,20 @@ export function buildSalesColumns({ renderActions }: SalesColumnsOptions): Colum
       cell: ({ row }) => (
         <Badge variant={SALE_STATUS_VARIANT[row.original.status]}>{SALE_STATUS_LABEL[row.original.status]}</Badge>
       ),
+      enableSorting: false,
+    },
+    {
+      accessorKey: 'saleOrigin',
+      header: 'Origen',
+      cell: ({ row }) => {
+        const { saleOrigin } = row.original
+        if (!saleOrigin) return <span className="text-muted-foreground">—</span>
+        return (
+          <Badge variant={SALE_ORIGIN_VARIANT[saleOrigin] ?? 'neutral'}>
+            {SALE_ORIGIN_LABEL[saleOrigin] ?? saleOrigin}
+          </Badge>
+        )
+      },
       enableSorting: false,
     },
     {

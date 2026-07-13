@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useParams } from 'react-router'
-import { Package, RotateCcw, Store, Truck, XCircle } from 'lucide-react'
+import { CircleDollarSign, Package, RotateCcw, Store, Truck, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
@@ -10,14 +10,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/shared/dialogs'
+import { Modal } from '@/shared/dialogs/Modal'
 import { CardSkeleton } from '@/shared/components/feedback/Skeletons'
 import { Timeline, type TimelineItem } from '@/shared/components/data-display/Timeline'
 import { EmptyState } from '@/shared/components/feedback/EmptyState'
 import { Content, PageHeader } from '@/shared/layout'
-import { SaleReturnDialog } from '@/modules/sales/components'
-import { PAYMENT_METHOD_LABEL, SALE_STATUS_LABEL, SALE_STATUS_VARIANT } from '@/modules/sales/constants/sale.constants'
-import { useSale, useSaleHistory, useVoidSale } from '@/modules/sales/hooks'
-import { EFulfillmentType, ESaleStatus } from '@/modules/sales/types/sale.types'
+import { PaymentPanel, SaleReturnDialog } from '@/modules/sales/components'
+import {
+  PAYMENT_METHOD_LABEL,
+  SALE_ORIGIN_LABEL,
+  SALE_ORIGIN_VARIANT,
+  SALE_STATUS_LABEL,
+  SALE_STATUS_VARIANT,
+} from '@/modules/sales/constants/sale.constants'
+import { useConfirmAndCollectSale, useSale, useSaleHistory, useVoidSale } from '@/modules/sales/hooks'
+import { createEmptyPayment } from '@/modules/sales/schemas/checkout.schema'
+import { EFulfillmentType, ESaleStatus, type EPaymentMethod, type IPaymentSplit } from '@/modules/sales/types/sale.types'
 import { formatCurrencyCOP } from '@/utils/currency'
 
 export function SaleDetailPage() {
@@ -26,9 +34,12 @@ export function SaleDetailPage() {
   const { data: sale, isLoading } = useSale(id)
   const { data: history = [] } = useSaleHistory(id)
   const voidSale = useVoidSale()
+  const confirmAndCollect = useConfirmAndCollectSale()
 
   const [confirmVoidOpen, setConfirmVoidOpen] = React.useState(false)
   const [returnDialogOpen, setReturnDialogOpen] = React.useState(false)
+  const [collectDialogOpen, setCollectDialogOpen] = React.useState(false)
+  const [payments, setPayments] = React.useState<IPaymentSplit[]>([])
 
   if (isLoading || !sale) {
     return (
@@ -46,6 +57,31 @@ export function SaleDetailPage() {
 
   const canVoid = sale.status === ESaleStatus.COMPLETED
   const canReturn = sale.status === ESaleStatus.COMPLETED
+  // "suspended" collapses Draft/Pending/InventoryReserved (see SaleQueries.MapListStatus) — a sale
+  // that isn't really InventoryReserved yet cleanly fails Sale.Confirm() server-side (surfaced as a
+  // toast), so no extra frontend status granularity is needed here.
+  const canCollect = sale.status === ESaleStatus.SUSPENDED
+
+  const paid = payments.reduce((sum, payment) => sum + payment.amount, 0)
+  const remaining = sale.total - paid
+
+  function addPayment(method: EPaymentMethod) {
+    setPayments((previous) => [...previous, createEmptyPayment(method, Math.max(remaining, 0))])
+  }
+
+  function updatePaymentAmount(paymentId: string, amount: number) {
+    setPayments((previous) => previous.map((payment) => (payment.id === paymentId ? { ...payment, amount } : payment)))
+  }
+
+  function updatePaymentReference(paymentId: string, reference: string) {
+    setPayments((previous) =>
+      previous.map((payment) => (payment.id === paymentId ? { ...payment, reference } : payment)),
+    )
+  }
+
+  function removePayment(paymentId: string) {
+    setPayments((previous) => previous.filter((payment) => payment.id !== paymentId))
+  }
 
   const timelineItems: TimelineItem[] = history.map((event) => ({
     id: event.id,
@@ -61,6 +97,14 @@ export function SaleDetailPage() {
         description={`Registrada el ${format(new Date(sale.date), "d MMM yyyy, HH:mm", { locale: es })}`}
         actions={
           <>
+            {canCollect && (
+              <Button
+                leftIcon={<CircleDollarSign className="size-4" />}
+                onClick={() => setCollectDialogOpen(true)}
+              >
+                Confirmar y cobrar
+              </Button>
+            )}
             {canReturn && (
               <Button
                 variant="outline"
@@ -195,6 +239,12 @@ export function SaleDetailPage() {
                   <span className="font-medium text-foreground">{sale.cashierName}</span>
                 </div>
                 <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Origen</span>
+                  <Badge variant={SALE_ORIGIN_VARIANT[sale.saleOrigin] ?? 'neutral'}>
+                    {SALE_ORIGIN_LABEL[sale.saleOrigin] ?? sale.saleOrigin}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium text-foreground">{formatCurrencyCOP(sale.subtotal)}</span>
                 </div>
@@ -271,6 +321,48 @@ export function SaleDetailPage() {
       />
 
       <SaleReturnDialog open={returnDialogOpen} onOpenChange={setReturnDialogOpen} sale={sale} />
+
+      <Modal
+        open={collectDialogOpen}
+        onOpenChange={(open) => {
+          setCollectDialogOpen(open)
+          if (!open) setPayments([])
+        }}
+        title="Confirmar y cobrar"
+        description="Confirma el pedido, emite la factura y registra el pago recibido del cliente."
+        size="md"
+      >
+        <div className="space-y-4">
+          <PaymentPanel
+            total={sale.total}
+            payments={payments}
+            onAddPayment={addPayment}
+            onUpdateAmount={updatePaymentAmount}
+            onUpdateReference={updatePaymentReference}
+            onRemovePayment={removePayment}
+          />
+          {confirmAndCollect.isError && (
+            <p className="text-sm text-destructive">
+              No se pudo confirmar la venta. Verifica que el pedido siga con inventario reservado e intenta de nuevo.
+            </p>
+          )}
+          <Button
+            type="button"
+            fullWidth
+            size="lg"
+            disabled={payments.length === 0 || remaining > 0}
+            loading={confirmAndCollect.isPending}
+            onClick={() => {
+              confirmAndCollect.mutate(
+                { saleId: sale.id, payments },
+                { onSuccess: () => setCollectDialogOpen(false) },
+              )
+            }}
+          >
+            Confirmar venta y registrar pago
+          </Button>
+        </div>
+      </Modal>
     </div>
   )
 }

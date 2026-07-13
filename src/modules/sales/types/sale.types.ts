@@ -26,6 +26,19 @@ export const EFulfillmentType = {
 } as const
 export type EFulfillmentType = (typeof EFulfillmentType)[keyof typeof EFulfillmentType]
 
+// Matches the backend's raw Sale.SaleOrigin string (PascalCase, never normalized) — a plain string
+// column, not a real enum server-side (CreateSaleValidator only checks NotEmpty/MaxLength), so this
+// is documentation of the values actually produced today (POS checkout, storefront cart, chatbot,
+// quote conversion), not an exhaustive guarantee — unknown values should fall back to showing the
+// raw string rather than crashing.
+export const ESaleOrigin = {
+  POS: 'POS',
+  ONLINE: 'Online',
+  CHATBOT: 'Chatbot',
+  QUOTE: 'Quote',
+} as const
+export type ESaleOrigin = (typeof ESaleOrigin)[keyof typeof ESaleOrigin]
+
 export interface IPOSProduct {
   id: string
   name: string
@@ -107,6 +120,7 @@ export interface ISaleListItem {
   fulfillmentType: EFulfillmentType
   preferredPaymentMethod: string | null
   hasRegisteredPayment: boolean
+  saleOrigin: string | null
 }
 
 export interface ISaleFilters {
@@ -137,6 +151,24 @@ export interface ISale {
   deliveryPhone: string | null
   deliveryAddress: string | null
   preferredPaymentMethod: string | null
+  saleOrigin: string
+}
+
+export interface IConfirmSaleResult {
+  invoiceId: string | null
+}
+
+export interface IRegisterPaymentApplication {
+  invoiceId: string
+  appliedAmount: number
+}
+
+export interface IRegisterPaymentPayload {
+  paymentNumber: string
+  paymentMethod: string
+  paymentDate: string | null
+  reference: string | null
+  applications: IRegisterPaymentApplication[]
 }
 
 export interface ISaleHistoryEvent {
