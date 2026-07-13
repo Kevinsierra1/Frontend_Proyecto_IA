@@ -5,6 +5,7 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { BottlePattern } from '@/shared/components/decorative'
 import { useMediaQuery } from '@/shared/hooks'
 import { Footer } from '@/shared/layout/Footer'
 import { Sidebar } from '@/shared/layout/Sidebar'
@@ -18,6 +19,8 @@ export function DashboardLayout() {
 
   return (
     <div className="flex min-h-svh bg-background">
+      <BottlePattern />
+
       {isDesktop ? (
         <Sidebar />
       ) : (

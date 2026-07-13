@@ -1,6 +1,8 @@
 import { Outlet } from 'react-router'
 import { GlassWater } from 'lucide-react'
 
+import { LiquorHeroIllustration } from '@/shared/components/decorative'
+
 const APP_VERSION = 'v1.0.0'
 
 export function AuthLayout() {
@@ -17,10 +19,14 @@ export function AuthLayout() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/40" />
 
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
+        <div className="relative flex h-full flex-col p-12 text-white">
           <div className="flex items-center gap-2">
             <GlassWater className="size-6 text-premium" aria-hidden="true" />
             <span className="text-lg font-semibold tracking-tight">SmartLiquor ERP</span>
+          </div>
+
+          <div className="flex flex-1 items-center justify-center">
+            <LiquorHeroIllustration className="size-72" />
           </div>
 
           <blockquote className="max-w-md space-y-3">

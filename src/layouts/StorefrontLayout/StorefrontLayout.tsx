@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router'
 import { GlassWater, LogOut, Package, ShoppingCart, User } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { BottlePattern } from '@/shared/components/decorative'
 import { cartItemCount, useCartStore } from '@/shared/store/cart.store'
 import { useCustomerAuthStore } from '@/shared/store/customerAuth.store'
 import { useCustomerLogout } from '@/modules/storefront/hooks'
@@ -17,6 +18,8 @@ export function StorefrontLayout() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
+      <BottlePattern />
+
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/tienda" className="flex items-center gap-2">

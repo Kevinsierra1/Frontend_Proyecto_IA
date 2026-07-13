@@ -28,3 +28,9 @@ export {
   TableSkeleton,
   type TableSkeletonProps,
 } from './feedback'
+export {
+  BottlePattern,
+  type BottlePatternProps,
+  LiquorHeroIllustration,
+  type LiquorHeroIllustrationProps,
+} from './decorative'
