@@ -22,6 +22,16 @@ export interface IPresentation {
   equivalentUnits: number
 }
 
+/** A product photo — a child collection like IPresentation, not a field on IProduct. Just a URL (no
+ * file upload exists in this system); exactly one per product should be isPrimary. */
+export interface IProductImage {
+  id: string
+  productId: string
+  url: string
+  isPrimary: boolean
+  displayOrder: number
+}
+
 /** Full product record as returned by the API — mirrors the backend's `ProductResponse` exactly.
  * Barcodes/images/presentations/taxes are separate per-product sub-resources (their own endpoints),
  * not inline fields here. */

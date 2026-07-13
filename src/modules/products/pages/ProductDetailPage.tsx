@@ -13,6 +13,7 @@ import {
   PresentationsManager,
   PriceCard,
   ProductHistory,
+  ProductImagesManager,
   ProductStatusBadge,
 } from '@/modules/products/components'
 import {
@@ -90,6 +91,7 @@ export function ProductDetailPage() {
             <Tabs defaultValue="info">
               <TabsList>
                 <TabsTrigger value="info">Información</TabsTrigger>
+                <TabsTrigger value="images">Fotos</TabsTrigger>
                 <TabsTrigger value="presentations">Presentaciones</TabsTrigger>
                 <TabsTrigger value="history">Historial</TabsTrigger>
               </TabsList>
@@ -113,6 +115,10 @@ export function ProductDetailPage() {
                       <DetailItem label="Volumen" value={`${product.volumeMilliliters} ml`} />
                     )}
                   </dl>
+                </TabsContent>
+
+                <TabsContent value="images">
+                  <ProductImagesManager productId={product.id} />
                 </TabsContent>
 
                 <TabsContent value="presentations">

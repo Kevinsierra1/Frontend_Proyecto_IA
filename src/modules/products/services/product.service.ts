@@ -5,12 +5,14 @@ import type {
   IProduct,
   IProductFilters,
   IProductHistoryEvent,
+  IProductImage,
   IProductImportResult,
   IProductListItem,
   IProductSummary,
 } from '@/modules/products/types/product.types'
 import type { TProductFormValues } from '@/modules/products/schemas/product.schema'
 import type { TPresentationFormValues } from '@/modules/products/schemas/presentation.schema'
+import type { TProductImageFormValues } from '@/modules/products/schemas/product-image.schema'
 
 export interface IListProductsParams extends IProductFilters {
   page: number
@@ -109,5 +111,23 @@ export const productService = {
 
   async removePresentation(productId: string, presentationId: string): Promise<void> {
     await http.delete(`/products/${productId}/presentations/${presentationId}`)
+  },
+
+  async getImages(productId: string): Promise<IProductImage[]> {
+    const { data } = await http.get<IProductImage[]>(`/products/${productId}/images`)
+    return data
+  },
+
+  async createImage(productId: string, values: TProductImageFormValues): Promise<IProductImage> {
+    const { data } = await http.post<IProductImage>(`/products/${productId}/images`, values)
+    return data
+  },
+
+  async removeImage(productId: string, imageId: string): Promise<void> {
+    await http.delete(`/products/${productId}/images/${imageId}`)
+  },
+
+  async markImageAsPrimary(productId: string, imageId: string): Promise<void> {
+    await http.post(`/products/${productId}/images/${imageId}/primary`)
   },
 }

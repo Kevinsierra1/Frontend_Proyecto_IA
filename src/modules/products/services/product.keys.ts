@@ -9,6 +9,7 @@ export const productKeys = {
   history: (id: string) => [...productKeys.all, 'history', id] as const,
   summary: (id: string) => [...productKeys.all, 'summary', id] as const,
   presentations: (productId: string) => [...productKeys.all, 'presentations', productId] as const,
+  images: (productId: string) => [...productKeys.all, 'images', productId] as const,
 }
 
 export const catalogKeys = {
